@@ -151,7 +151,9 @@ const tipCaps = [299, 999, 2000];
 const syncBoostUI = () => {
   const cap = tipCaps[tipBoostLevel];
   if (String(tipSlider.max) !== String(cap)) tipSlider.max = String(cap);
-  const show = Number(tipSlider.value) >= cap && tipBoostLevel < 2;
+  const step = parseInt(tipSlider.step || '1', 10);
+  const threshold = cap - step;
+  const show = Number(tipSlider.value) >= threshold && tipBoostLevel < 2;
   tipBoost.classList.toggle('hidden', !show);
 };
 
