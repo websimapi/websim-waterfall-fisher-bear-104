@@ -168,8 +168,9 @@ tipSubmit?.addEventListener('click', async ()=>{
     document.documentElement.classList.remove('app-immersive'); document.body.classList.remove('app-immersive');
     document.getElementById('game-container')?.classList.remove('app-immersive'); document.getElementById('ui-container')?.classList.remove('app-immersive');
     exitBtn?.classList.add('hidden'); await new Promise(r=>setTimeout(r,120));
+    const blurb = makeTipBlurb();
     const res = await window.websim?.postComment?.({
-      content: "Tip sent from Settings\n\nWe appreciate all the support and ask that you tip what you feel this project is worth!",
+      content: blurb,
       credits: amt
     });
     window.websim?.addEventListener?.('comment:created', ()=>{ /* success acknowledgment */ });
