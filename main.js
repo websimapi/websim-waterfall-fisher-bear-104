@@ -145,13 +145,14 @@ function makeTipBlurb(amt = 10) {
   return replay ? `${tipText}\nReplay: ${replay}` : tipText;
 }
 
-let tipMaxStage = 0; // 0->299, 1->999, 2->2000
-function updateBoostVisibility() {
-  if (!tipSlider || !tipBoost) return;
-  const atCap = Number(tipSlider.value) >= Number(tipSlider.max);
-  tipBoost.classList.toggle('hidden', !(atCap && tipMaxStage < 2));
-  tipBoost.disabled = tipMaxStage >= 2;
-}
+let tipBoostLevel = 0; // 0->299, 1->999, 2->2000
+const tipCaps = [299, 999, 2000];
+
+const syncBoostUI = () => {
+  const cap = tipCaps[tipBoostLevel];
+  if (String(tipSlider.max) !== String(cap)) tipSlider.max = String(cap);
+  tipBoost.classList.toggle('hidden', !(Number(tipSlider.value) >= cap && tipBoostLevel < 2));
+};
 
 settingsBtn?.addEventListener('click', ()=>{ settingsModal?.classList.remove('hidden'); settingsModal?.setAttribute('aria-hidden','false'); });
 settingsClose?.addEventListener('click', ()=>{ settingsModal?.classList.add('hidden'); settingsModal?.setAttribute('aria-hidden','true'); });
@@ -159,24 +160,15 @@ tipBtn?.addEventListener('click', ()=>{
   const p = document.querySelector('.settings-tip-text');
   if (p) p.textContent = makeTipBlurb(parseInt(tipSlider.value,10)||10);
   tipPanel?.classList.toggle('hidden');
-  updateBoostVisibility();
+  syncBoostUI();
 });
 tipSlider?.addEventListener('input', ()=>{
   tipValue.textContent = String(tipSlider.value);
   const p = document.querySelector('.settings-tip-text');
   if (p) p.textContent = makeTipBlurb(parseInt(tipSlider.value,10)||10);
-  updateBoostVisibility();
+  syncBoostUI();
 });
-tipBoost?.addEventListener('click', ()=>{
-  if (!tipSlider) return;
-  if (tipMaxStage === 0) {
-    tipMaxStage = 1; tipSlider.max = '999';
-  } else if (tipMaxStage === 1) {
-    tipMaxStage = 2; tipSlider.max = '2000';
-    tipBoost.disabled = true;
-  }
-  updateBoostVisibility();
-});
+tipBoost?.addEventListener('click', ()=>{ if (tipBoostLevel < 2) { tipBoostLevel++; syncBoostUI(); } });
 tipSubmit?.addEventListener('click', async ()=>{
   const amt = parseInt(tipSlider?.value||'10',10);
   tipSubmit.disabled = true; tipLoading.classList.remove('hidden');
