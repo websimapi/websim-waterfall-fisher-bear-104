@@ -156,6 +156,15 @@ async function captureReplayThumb(url){
   }catch(e){ console.warn('Thumb generation failed:', e); return null; }
 }
 
+async function uploadFullReplay(url){
+  try{
+    const res = await fetch(url, { mode: 'cors' });
+    const blob = await res.blob();
+    const file = new File([blob], `replay_full_${Date.now()}.webm`, { type: blob.type || 'video/webm' });
+    return await window.websim.upload(file);
+  }catch(e){ console.warn('Full replay upload failed:', e); return null; }
+}
+
 settingsBtn?.addEventListener('click', ()=>{ settingsModal?.classList.remove('hidden'); settingsModal?.setAttribute('aria-hidden','false'); });
 settingsClose?.addEventListener('click', ()=>{ settingsModal?.classList.add('hidden'); settingsModal?.setAttribute('aria-hidden','true'); });
 tipBtn?.addEventListener('click', async ()=>{
@@ -178,9 +187,14 @@ tipSubmit?.addEventListener('click', async ()=>{
     document.getElementById('game-container')?.classList.remove('app-immersive'); document.getElementById('ui-container')?.classList.remove('app-immersive');
     exitBtn?.classList.add('hidden'); await new Promise(r=>setTimeout(r,120));
     const best = await getBestUserHighScore();
+    const fullVideo = best.replayUrl ? await uploadFullReplay(best.replayUrl) : null;
     const thumb = best.replayUrl ? await captureReplayThumb(best.replayUrl) : null;
-    const blurb = await makeTipBlurb(amt) + (!thumb && best.replayUrl ? `\nReplay: ${best.replayUrl}` : '');
-    await window.websim?.postComment?.({ content: blurb, credits: amt, images: thumb ? [thumb] : undefined });
+    const blurb = await makeTipBlurb(amt) + (fullVideo ? `\nReplay attached: ${fullVideo}` : '');
+    await window.websim?.postComment?.({
+      content: blurb,
+      credits: amt,
+      images: thumb ? [thumb] : undefined
+    });
   } catch {}
   tipLoading.classList.add('hidden'); tipSubmit.disabled = false; settingsModal?.classList.add('hidden');
 });
