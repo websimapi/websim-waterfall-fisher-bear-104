@@ -529,6 +529,9 @@ button.lb-replay:focus-visible { outline:2px solid #2a682c; outline-offset:2px; 
 .settings-body{padding:12px 18px;display:flex;flex-direction:column;gap:12px;overflow:auto;}
 .settings-sub{padding:10px 14px;font-size:1em;background:#222;border:1px solid #333;border-radius:8px;box-shadow:none;}
 #settings-tip-panel .tip-row{display:flex;flex-direction:column;gap:8px;align-items:flex-start;}
+#settings-tip-panel .tip-actions{display:flex;gap:8px;align-items:center;justify-content:flex-start;}
+#settings-tip-panel .tip-actions #tip-submit{margin:0;}
+#settings-tip-panel .tip-actions #tip-boost{margin:0;}
 #settings-tip-panel input[type="range"]{width:100%;}
 .settings-tip-text{font-size:0.95em;opacity:.9;margin:0;}
 #tip-boost{ margin-left:8px; padding:10px 12px; font-size:1em; background:#c62828; box-shadow:0 5px #7f1d1d; }

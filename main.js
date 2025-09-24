@@ -151,7 +151,8 @@ const tipCaps = [299, 999, 2000];
 const syncBoostUI = () => {
   const cap = tipCaps[tipBoostLevel];
   if (String(tipSlider.max) !== String(cap)) tipSlider.max = String(cap);
-  tipBoost.classList.toggle('hidden', !(Number(tipSlider.value) >= cap && tipBoostLevel < 2));
+  const show = Number(tipSlider.value) >= cap && tipBoostLevel < 2;
+  tipBoost.classList.toggle('hidden', !show);
 };
 
 settingsBtn?.addEventListener('click', ()=>{ settingsModal?.classList.remove('hidden'); settingsModal?.setAttribute('aria-hidden','false'); });
