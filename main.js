@@ -144,6 +144,11 @@ tipSubmit?.addEventListener('click', async ()=>{
   const amt = parseInt(tipSlider?.value||'10',10);
   tipSubmit.disabled = true; tipLoading.classList.remove('hidden');
   try {
+    NO_FULLSCREEN = true; // prevent auto re-enter
+    if (isFs()) await exitAnyFullscreen();
+    document.documentElement.classList.remove('app-immersive'); document.body.classList.remove('app-immersive');
+    document.getElementById('game-container')?.classList.remove('app-immersive'); document.getElementById('ui-container')?.classList.remove('app-immersive');
+    exitBtn?.classList.add('hidden'); await new Promise(r=>setTimeout(r,120));
     const res = await window.websim?.postComment?.({
       content: "Tip sent from Settings\n\nWe appreciate all the support and ask that you tip what you feel this project is worth!",
       credits: amt
