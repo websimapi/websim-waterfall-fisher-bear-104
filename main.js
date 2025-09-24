@@ -138,27 +138,25 @@ const tipValue = document.getElementById('tip-value');
 const tipSubmit = document.getElementById('tip-submit');
 const tipLoading = document.getElementById('tip-loading');
 
-function makeTipBlurb() {
+function makeTipBlurb(amt = 10) {
   const hs = (getPlayerProgress()?.highScore) || 0;
-  const hsText = hs.toLocaleString();
-  const options = [
-    `High score: ${hsText}. Your tip keeps this going!`,
-    `${hsText} points—thanks for backing the project!`,
-    `You've hit ${hsText}. Tipping shows your support.`,
-    `High score ${hsText}. Your tip helps a ton!`,
-    `${hsText} so far—thanks for supporting with a tip!`
-  ];
-  return options[Math.floor(Math.random() * options.length)];
+  const tipText = `High score: ${hs.toLocaleString()}. Showing my support with a ${amt} credit tip.`;
+  const replay = window.__lastReplayUrl;
+  return replay ? `${tipText}\nReplay: ${replay}` : tipText;
 }
 
 settingsBtn?.addEventListener('click', ()=>{ settingsModal?.classList.remove('hidden'); settingsModal?.setAttribute('aria-hidden','false'); });
 settingsClose?.addEventListener('click', ()=>{ settingsModal?.classList.add('hidden'); settingsModal?.setAttribute('aria-hidden','true'); });
 tipBtn?.addEventListener('click', ()=>{
   const p = document.querySelector('.settings-tip-text');
-  if (p) p.textContent = makeTipBlurb();
+  if (p) p.textContent = makeTipBlurb(parseInt(tipSlider.value,10)||10);
   tipPanel?.classList.toggle('hidden');
 });
-tipSlider?.addEventListener('input', ()=>{ tipValue.textContent = String(tipSlider.value); });
+tipSlider?.addEventListener('input', ()=>{
+  tipValue.textContent = String(tipSlider.value);
+  const p = document.querySelector('.settings-tip-text');
+  if (p) p.textContent = makeTipBlurb(parseInt(tipSlider.value,10)||10);
+});
 tipSubmit?.addEventListener('click', async ()=>{
   const amt = parseInt(tipSlider?.value||'10',10);
   tipSubmit.disabled = true; tipLoading.classList.remove('hidden');
@@ -168,7 +166,7 @@ tipSubmit?.addEventListener('click', async ()=>{
     document.documentElement.classList.remove('app-immersive'); document.body.classList.remove('app-immersive');
     document.getElementById('game-container')?.classList.remove('app-immersive'); document.getElementById('ui-container')?.classList.remove('app-immersive');
     exitBtn?.classList.add('hidden'); await new Promise(r=>setTimeout(r,120));
-    const blurb = makeTipBlurb();
+    const blurb = makeTipBlurb(amt);
     const res = await window.websim?.postComment?.({
       content: blurb,
       credits: amt
