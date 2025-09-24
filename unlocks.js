@@ -52,6 +52,7 @@ export function getPlayerProgress() {
         selectedBear: 'splashy',
         selectedFish: 'classic',
         highScore: 0,
+        highScoreReplayUrl: null
     };
     try {
         const stored = localStorage.getItem(PROGRESS_KEY);

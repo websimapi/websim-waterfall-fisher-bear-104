@@ -139,9 +139,10 @@ const tipSubmit = document.getElementById('tip-submit');
 const tipLoading = document.getElementById('tip-loading');
 
 function makeTipBlurb(amt = 10) {
-  const hs = (getPlayerProgress()?.highScore) || 0;
+  const p = getPlayerProgress() || {};
+  const hs = Number(p.highScore || 0);
+  const replay = p.highScoreReplayUrl;
   const tipText = `High score: ${hs.toLocaleString()}. Showing my support with a ${amt} credit tip.`;
-  const replay = window.__lastReplayUrl;
   return replay ? `${tipText}\nReplay: ${replay}` : tipText;
 }
 

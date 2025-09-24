@@ -140,6 +140,7 @@ export function gameOver() {
                 window.__replayUploadPromise = window.websim.upload(file).then((url)=>{ window.__lastReplayUrl = url; return url; });
                 const url = await window.__replayUploadPromise;
                 addLocalScore(gameState.score, url);
+                if (gameState.score === playerProgress.highScore) { playerProgress.highScoreReplayUrl = url; savePlayerProgress(playerProgress); }
             } else {
                 addLocalScore(gameState.score, null);
             }
