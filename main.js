@@ -7,7 +7,6 @@ import { initGame, updateGame } from './systems/game.js';
 import { initDevTools } from './systems/dev.js';
 import * as TWEEN from 'tween';
 import { getPlayerProgress } from './unlocks.js';
-import { getBestUserHighScore } from './systems/leaderboard.js';
 
 // --- SCENE SETUP ---
 const scenery = createScenery();
@@ -138,63 +137,61 @@ const tipSlider = document.getElementById('tip-amount');
 const tipValue = document.getElementById('tip-value');
 const tipSubmit = document.getElementById('tip-submit');
 const tipLoading = document.getElementById('tip-loading');
+const tipBoost = document.getElementById('tip-boost');
 
-async function makeTipBlurb(amt = 10) {
-  const best = await getBestUserHighScore();
-  return `High score: ${Number(best.score||0).toLocaleString()}. Showing my support with a ${amt} credit tip.`;
+function makeTipBlurb(amt = 10) {
+  const tipText = `Showing my support with a ${amt} credit tip.`;
+  const replay = window.__lastReplayUrl;
+  return replay ? `${tipText}\nReplay: ${replay}` : tipText;
 }
 
-async function captureReplayThumb(url){
-  try{
-    const v=document.createElement('video'); v.crossOrigin='anonymous'; v.src=url; v.muted=true; v.playsInline=true;
-    await new Promise(res=>v.addEventListener('loadeddata',res,{once:true}));
-    v.currentTime=Math.min(0.2, (v.duration||0)); await new Promise(res=>v.addEventListener('seeked',res,{once:true}));
-    const c=document.createElement('canvas'); const w=Math.min(640, v.videoWidth||640); const h=Math.max(1, Math.round(w*(v.videoHeight||360)/(v.videoWidth||640)));
-    c.width=w; c.height=h; c.getContext('2d').drawImage(v,0,0,w,h);
-    const blob=await new Promise(r=>c.toBlob(r,'image/png',0.92)); if(!blob) return null;
-    return await window.websim.upload(new File([blob],'replay_thumb.png',{type:'image/png'}));
-  }catch(e){ console.warn('Thumb generation failed:', e); return null; }
-}
-
-async function uploadFullReplay(url){
-  try{
-    const res = await fetch(url, { mode: 'cors' });
-    const blob = await res.blob();
-    const file = new File([blob], `replay_full_${Date.now()}.webm`, { type: blob.type || 'video/webm' });
-    return await window.websim.upload(file);
-  }catch(e){ console.warn('Full replay upload failed:', e); return null; }
+let tipMaxStage = 0; // 0->299, 1->999, 2->2000
+function updateBoostVisibility() {
+  if (!tipSlider || !tipBoost) return;
+  const atCap = Number(tipSlider.value) >= Number(tipSlider.max);
+  tipBoost.classList.toggle('hidden', !(atCap && tipMaxStage < 2));
+  tipBoost.disabled = tipMaxStage >= 2;
 }
 
 settingsBtn?.addEventListener('click', ()=>{ settingsModal?.classList.remove('hidden'); settingsModal?.setAttribute('aria-hidden','false'); });
 settingsClose?.addEventListener('click', ()=>{ settingsModal?.classList.add('hidden'); settingsModal?.setAttribute('aria-hidden','true'); });
-tipBtn?.addEventListener('click', async ()=>{
+tipBtn?.addEventListener('click', ()=>{
   const p = document.querySelector('.settings-tip-text');
-  if (p) p.textContent = await makeTipBlurb(parseInt(tipSlider.value,10)||10);
+  if (p) p.textContent = makeTipBlurb(parseInt(tipSlider.value,10)||10);
   tipPanel?.classList.toggle('hidden');
+  updateBoostVisibility();
 });
-tipSlider?.addEventListener('input', async ()=>{
+tipSlider?.addEventListener('input', ()=>{
   tipValue.textContent = String(tipSlider.value);
   const p = document.querySelector('.settings-tip-text');
-  if (p) p.textContent = await makeTipBlurb(parseInt(tipSlider.value,10)||10);
+  if (p) p.textContent = makeTipBlurb(parseInt(tipSlider.value,10)||10);
+  updateBoostVisibility();
+});
+tipBoost?.addEventListener('click', ()=>{
+  if (!tipSlider) return;
+  if (tipMaxStage === 0) {
+    tipMaxStage = 1; tipSlider.max = '999';
+  } else if (tipMaxStage === 1) {
+    tipMaxStage = 2; tipSlider.max = '2000';
+    tipBoost.disabled = true;
+  }
+  updateBoostVisibility();
 });
 tipSubmit?.addEventListener('click', async ()=>{
   const amt = parseInt(tipSlider?.value||'10',10);
   tipSubmit.disabled = true; tipLoading.classList.remove('hidden');
   try {
-    NO_FULLSCREEN = true;
+    NO_FULLSCREEN = true; // prevent auto re-enter
     if (isFs()) await exitAnyFullscreen();
     document.documentElement.classList.remove('app-immersive'); document.body.classList.remove('app-immersive');
     document.getElementById('game-container')?.classList.remove('app-immersive'); document.getElementById('ui-container')?.classList.remove('app-immersive');
     exitBtn?.classList.add('hidden'); await new Promise(r=>setTimeout(r,120));
-    const best = await getBestUserHighScore();
-    const fullVideo = best.replayUrl ? await uploadFullReplay(best.replayUrl) : null;
-    const thumb = best.replayUrl ? await captureReplayThumb(best.replayUrl) : null;
-    const blurb = await makeTipBlurb(amt) + (fullVideo ? `\nReplay attached: ${fullVideo}` : '');
-    await window.websim?.postComment?.({
+    const blurb = makeTipBlurb(amt);
+    const res = await window.websim?.postComment?.({
       content: blurb,
-      credits: amt,
-      images: thumb ? [thumb] : undefined
+      credits: amt
     });
+    window.websim?.addEventListener?.('comment:created', ()=>{ /* success acknowledgment */ });
   } catch {}
   tipLoading.classList.add('hidden'); tipSubmit.disabled = false; settingsModal?.classList.add('hidden');
 });
