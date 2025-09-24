@@ -6,6 +6,7 @@ import { initControls } from './systems/controls.js';
 import { initGame, updateGame } from './systems/game.js';
 import { initDevTools } from './systems/dev.js';
 import * as TWEEN from 'tween';
+import { getPlayerProgress } from './unlocks.js';
 
 // --- SCENE SETUP ---
 const scenery = createScenery();
@@ -136,9 +137,27 @@ const tipSlider = document.getElementById('tip-amount');
 const tipValue = document.getElementById('tip-value');
 const tipSubmit = document.getElementById('tip-submit');
 const tipLoading = document.getElementById('tip-loading');
+
+function makeTipBlurb() {
+  const hs = (getPlayerProgress()?.highScore) || 0;
+  const hsText = hs.toLocaleString();
+  const options = [
+    `High score: ${hsText}. Your tip keeps this going!`,
+    `${hsText} points—thanks for backing the project!`,
+    `You've hit ${hsText}. Tipping shows your support.`,
+    `High score ${hsText}. Your tip helps a ton!`,
+    `${hsText} so far—thanks for supporting with a tip!`
+  ];
+  return options[Math.floor(Math.random() * options.length)];
+}
+
 settingsBtn?.addEventListener('click', ()=>{ settingsModal?.classList.remove('hidden'); settingsModal?.setAttribute('aria-hidden','false'); });
 settingsClose?.addEventListener('click', ()=>{ settingsModal?.classList.add('hidden'); settingsModal?.setAttribute('aria-hidden','true'); });
-tipBtn?.addEventListener('click', ()=>{ tipPanel?.classList.toggle('hidden'); });
+tipBtn?.addEventListener('click', ()=>{
+  const p = document.querySelector('.settings-tip-text');
+  if (p) p.textContent = makeTipBlurb();
+  tipPanel?.classList.toggle('hidden');
+});
 tipSlider?.addEventListener('input', ()=>{ tipValue.textContent = String(tipSlider.value); });
 tipSubmit?.addEventListener('click', async ()=>{
   const amt = parseInt(tipSlider?.value||'10',10);
