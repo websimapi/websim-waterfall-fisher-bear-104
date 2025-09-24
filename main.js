@@ -7,6 +7,7 @@ import { initGame, updateGame } from './systems/game.js';
 import { initDevTools } from './systems/dev.js';
 import * as TWEEN from 'tween';
 import { getPlayerProgress } from './unlocks.js';
+import { getBestUserHighScore } from './systems/leaderboard.js';
 
 // --- SCENE SETUP ---
 const scenery = createScenery();
@@ -138,40 +139,35 @@ const tipValue = document.getElementById('tip-value');
 const tipSubmit = document.getElementById('tip-submit');
 const tipLoading = document.getElementById('tip-loading');
 
-function makeTipBlurb(amt = 10) {
-  const p = getPlayerProgress() || {};
-  const hs = Number(p.highScore || 0);
-  const replay = p.highScoreReplayUrl;
-  const tipText = `High score: ${hs.toLocaleString()}. Showing my support with a ${amt} credit tip.`;
-  return replay ? `${tipText}\nReplay: ${replay}` : tipText;
+async function makeTipBlurb(amt = 10) {
+  const best = await getBestUserHighScore();
+  const tipText = `High score: ${Number(best.score||0).toLocaleString()}. Showing my support with a ${amt} credit tip.`;
+  return best.replayUrl ? `${tipText}\nReplay: ${best.replayUrl}` : tipText;
 }
 
 settingsBtn?.addEventListener('click', ()=>{ settingsModal?.classList.remove('hidden'); settingsModal?.setAttribute('aria-hidden','false'); });
 settingsClose?.addEventListener('click', ()=>{ settingsModal?.classList.add('hidden'); settingsModal?.setAttribute('aria-hidden','true'); });
-tipBtn?.addEventListener('click', ()=>{
+tipBtn?.addEventListener('click', async ()=>{
   const p = document.querySelector('.settings-tip-text');
-  if (p) p.textContent = makeTipBlurb(parseInt(tipSlider.value,10)||10);
+  if (p) p.textContent = await makeTipBlurb(parseInt(tipSlider.value,10)||10);
   tipPanel?.classList.toggle('hidden');
 });
-tipSlider?.addEventListener('input', ()=>{
+tipSlider?.addEventListener('input', async ()=>{
   tipValue.textContent = String(tipSlider.value);
   const p = document.querySelector('.settings-tip-text');
-  if (p) p.textContent = makeTipBlurb(parseInt(tipSlider.value,10)||10);
+  if (p) p.textContent = await makeTipBlurb(parseInt(tipSlider.value,10)||10);
 });
 tipSubmit?.addEventListener('click', async ()=>{
   const amt = parseInt(tipSlider?.value||'10',10);
   tipSubmit.disabled = true; tipLoading.classList.remove('hidden');
   try {
-    NO_FULLSCREEN = true; // prevent auto re-enter
+    NO_FULLSCREEN = true;
     if (isFs()) await exitAnyFullscreen();
     document.documentElement.classList.remove('app-immersive'); document.body.classList.remove('app-immersive');
     document.getElementById('game-container')?.classList.remove('app-immersive'); document.getElementById('ui-container')?.classList.remove('app-immersive');
     exitBtn?.classList.add('hidden'); await new Promise(r=>setTimeout(r,120));
-    const blurb = makeTipBlurb(amt);
-    const res = await window.websim?.postComment?.({
-      content: blurb,
-      credits: amt
-    });
+    const blurb = await makeTipBlurb(amt);
+    const res = await window.websim?.postComment?.({ content: blurb, credits: amt });
     window.websim?.addEventListener?.('comment:created', ()=>{ /* success acknowledgment */ });
   } catch {}
   tipLoading.classList.add('hidden'); tipSubmit.disabled = false; settingsModal?.classList.add('hidden');

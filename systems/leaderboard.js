@@ -16,6 +16,17 @@ export function addLocalScore(score, clipUrl = null) {
   saveLocalScores(arr.slice(0, 50));
   renderLocal();
 }
+export async function getBestUserHighScore() {
+  const arr = getLocalScores().slice().sort((a,b)=>b.score-a.score);
+  const topLocal = arr[0] || null;
+  let gScore = 0, gUrl = null;
+  try { await ensureMyRecord(); if (myRecord) {
+    const data = JSON.parse(myRecord.data || '{}');
+    gScore = Number(data.highScore || 0); gUrl = data.lastReplayUrl || null;
+  } } catch {}
+  const lScore = Number(topLocal?.score || 0), lUrl = topLocal?.clipUrl || null;
+  return (gScore >= lScore) ? { score: gScore, replayUrl: gUrl } : { score: lScore, replayUrl: lUrl };
+}
 function renderLocal() {
   const list = document.getElementById('local-scores'); if (!list) return;
   const arr = getLocalScores();
