@@ -141,8 +141,19 @@ const tipLoading = document.getElementById('tip-loading');
 
 async function makeTipBlurb(amt = 10) {
   const best = await getBestUserHighScore();
-  const tipText = `High score: ${Number(best.score||0).toLocaleString()}. Showing my support with a ${amt} credit tip.`;
-  return best.replayUrl ? `${tipText}\nReplay: ${best.replayUrl}` : tipText;
+  return `High score: ${Number(best.score||0).toLocaleString()}. Showing my support with a ${amt} credit tip.`;
+}
+
+async function captureReplayThumb(url){
+  try{
+    const v=document.createElement('video'); v.crossOrigin='anonymous'; v.src=url; v.muted=true; v.playsInline=true;
+    await new Promise(res=>v.addEventListener('loadeddata',res,{once:true}));
+    v.currentTime=Math.min(0.2, (v.duration||0)); await new Promise(res=>v.addEventListener('seeked',res,{once:true}));
+    const c=document.createElement('canvas'); const w=Math.min(640, v.videoWidth||640); const h=Math.max(1, Math.round(w*(v.videoHeight||360)/(v.videoWidth||640)));
+    c.width=w; c.height=h; c.getContext('2d').drawImage(v,0,0,w,h);
+    const blob=await new Promise(r=>c.toBlob(r,'image/png',0.92)); if(!blob) return null;
+    return await window.websim.upload(new File([blob],'replay_thumb.png',{type:'image/png'}));
+  }catch(e){ console.warn('Thumb generation failed:', e); return null; }
 }
 
 settingsBtn?.addEventListener('click', ()=>{ settingsModal?.classList.remove('hidden'); settingsModal?.setAttribute('aria-hidden','false'); });
@@ -166,9 +177,10 @@ tipSubmit?.addEventListener('click', async ()=>{
     document.documentElement.classList.remove('app-immersive'); document.body.classList.remove('app-immersive');
     document.getElementById('game-container')?.classList.remove('app-immersive'); document.getElementById('ui-container')?.classList.remove('app-immersive');
     exitBtn?.classList.add('hidden'); await new Promise(r=>setTimeout(r,120));
-    const blurb = await makeTipBlurb(amt);
-    const res = await window.websim?.postComment?.({ content: blurb, credits: amt });
-    window.websim?.addEventListener?.('comment:created', ()=>{ /* success acknowledgment */ });
+    const best = await getBestUserHighScore();
+    const thumb = best.replayUrl ? await captureReplayThumb(best.replayUrl) : null;
+    const blurb = await makeTipBlurb(amt) + (!thumb && best.replayUrl ? `\nReplay: ${best.replayUrl}` : '');
+    await window.websim?.postComment?.({ content: blurb, credits: amt, images: thumb ? [thumb] : undefined });
   } catch {}
   tipLoading.classList.add('hidden'); tipSubmit.disabled = false; settingsModal?.classList.add('hidden');
 });
