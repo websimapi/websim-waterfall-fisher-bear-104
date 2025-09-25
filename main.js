@@ -139,8 +139,20 @@ const tipSubmit = document.getElementById('tip-submit');
 const tipLoading = document.getElementById('tip-loading');
 const tipBoost = document.getElementById('tip-boost');
 
+function guessCurrency() {
+  const r=(navigator.language||'en-US').split('-').pop()?.toUpperCase();
+  const map={US:'USD',GB:'GBP',CA:'CAD',AU:'AUD',NZ:'NZD',EU:'EUR',FR:'EUR',DE:'EUR',ES:'EUR',IT:'EUR',NL:'EUR',BE:'EUR',PT:'EUR',IE:'EUR',AT:'EUR',FI:'EUR',GR:'EUR',EE:'EUR',LV:'EUR',LT:'EUR',SK:'EUR',SI:'EUR',CY:'EUR',MT:'EUR',LU:'EUR',JP:'JPY',CN:'CNY',HK:'HKD',TW:'TWD',KR:'KRW',IN:'INR'};
+  return map[r] || 'USD';
+}
+function formatLocalCurrency(amount) {
+  const cur = guessCurrency();
+  try { return new Intl.NumberFormat(undefined, { style:'currency', currency:cur }).format(amount); }
+  catch { return new Intl.NumberFormat(undefined, { style:'currency', currency:'USD' }).format(amount); }
+}
+
 function makeTipBlurb(amt = 10) {
-  const tipText = `Showing my support with a ${amt} credit tip.`;
+  const approx = formatLocalCurrency(amt * 0.01);
+  const tipText = `Showing my support with a ${amt} credit tip (~${approx}).`;
   const replay = window.__lastReplayUrl;
   return replay ? `${tipText}\nReplay: ${replay}` : tipText;
 }
