@@ -152,12 +152,12 @@ function formatLocalCurrency(amount) {
 
 function makeTipBlurb(amt = 10) {
   const approx = formatLocalCurrency(amt * 0.01);
-  const base = amt === 0 
+  return amt === 0
     ? `Pricing this project at 0 credits — I think it should be free.`
     : `Pricing this project at ${amt} credits (~${approx}).`;
-  const disclaimer = `Note: currency estimate is cosmetic and may guide pricing if this app launches on Android/iOS.`;
-  const replay = window.__lastReplayUrl;
-  return replay ? `${base}\n${disclaimer}\nReplay: ${replay}` : `${base}\n${disclaimer}`;
+}
+function makeDisclaimerText() {
+  return 'Currency estimate is cosmetic and may guide pricing if this app launches on Android/iOS.';
 }
 
 let tipBoostLevel = 0; // 0->299, 1->999, 2->2000
@@ -177,6 +177,7 @@ settingsClose?.addEventListener('click', ()=>{ settingsModal?.classList.add('hid
 tipBtn?.addEventListener('click', ()=>{
   const p = document.querySelector('.settings-tip-text');
   if (p) p.textContent = makeTipBlurb(parseInt(tipSlider.value,10)||10);
+  document.getElementById('tip-disclaimer').textContent = makeDisclaimerText();
   tipPanel?.classList.toggle('hidden');
   syncBoostUI();
 });
@@ -184,6 +185,7 @@ tipSlider?.addEventListener('input', ()=>{
   tipValue.textContent = String(tipSlider.value);
   const p = document.querySelector('.settings-tip-text');
   if (p) p.textContent = makeTipBlurb(parseInt(tipSlider.value,10)||10);
+  document.getElementById('tip-disclaimer').textContent = makeDisclaimerText();
   syncBoostUI();
 });
 tipBoost?.addEventListener('click', ()=>{ if (tipBoostLevel < 2) { tipBoostLevel++; syncBoostUI(); } });
