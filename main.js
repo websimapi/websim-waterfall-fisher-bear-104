@@ -153,7 +153,7 @@ function formatLocalCurrency(amount) {
 function makeTipBlurb(amt = 10) {
   const approx = formatLocalCurrency(amt * 0.01);
   return amt === 0
-    ? `Pricing this project at 0 credits — I think it should be free.`
+    ? `It should remain Free!`
     : `Pricing this project at ${amt} credits (~${approx}).`;
 }
 function makeDisclaimerText() {
