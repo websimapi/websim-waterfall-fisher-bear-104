@@ -155,7 +155,7 @@ function makeTipBlurb(amt = 10) {
   const base = amt === 0 
     ? `Pricing this project at 0 credits — I think it should be free.`
     : `Pricing this project at ${amt} credits (~${approx}).`;
-  const disclaimer = `Note: currency conversion shown is purely cosmetic and may inform pricing if this app is launched on other platforms (Android/iOS).`;
+  const disclaimer = `Note: currency estimate is cosmetic and may guide pricing if this app launches on Android/iOS.`;
   const replay = window.__lastReplayUrl;
   return replay ? `${base}\n${disclaimer}\nReplay: ${replay}` : `${base}\n${disclaimer}`;
 }
