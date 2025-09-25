@@ -152,9 +152,11 @@ function formatLocalCurrency(amount) {
 
 function makeTipBlurb(amt = 10) {
   const approx = formatLocalCurrency(amt * 0.01);
-  const tipText = `Showing my support with a ${amt} credit tip (~${approx}).`;
+  const base = amt === 0 
+    ? `Pricing this project at 0 credits — I think it should be free.`
+    : `Pricing this project at ${amt} credits (~${approx}).`;
   const replay = window.__lastReplayUrl;
-  return replay ? `${tipText}\nReplay: ${replay}` : tipText;
+  return replay ? `${base}\nReplay: ${replay}` : base;
 }
 
 let tipBoostLevel = 0; // 0->299, 1->999, 2->2000
